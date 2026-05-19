@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Release Management Dashboard — User Manual</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  /* ---- Tokens (§4) ---------------------------------------------------- */
+  :root{
+    --primary:#007560; --primary-variant:#004937;
+    --primary-tint:#D9EAE7; --primary-tint-soft:#E5F1EF;
+    --accent-blue:#0B7BC1; --accent-blue-tint:#DAEBF6;
+    --accent-orange:#E26D5A; --accent-bronze:#A2511A;
+    --error:#B00020; --error-tint:#F3D9DE; --warn-bg:#FCF5E7;
+    --grey-100:#EFEFF1; --grey-150:#F2F3F3; --grey-200:#D7D7DF;
+    --grey-300:#BDBDBD; --grey-600:#6F6F6F; --grey-700:#4D4D4D; --grey-900:#222222;
+    --bg:#FFFFFF; --ink:#222222;
+    --t-h1:28pt; --t-h2:17pt; --t-h3:12pt; --t-h4:10.5pt;
+    --t-body:9.5pt; --t-small:8.5pt; --t-caption:8pt; --t-mono:8.2pt;
+    --font:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#E9EAEC;color:var(--ink);
+    font-family:var(--font);-webkit-font-smoothing:antialiased}
+  body{padding:32px 0 48px}
+
+  /* ---- Page geometry (§3) -------------------------------------------- */
+  .page{width:210mm;height:297mm;background:#fff;margin:0 auto 16px;
+    box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.10);
+    position:relative;overflow:hidden;page-break-after:always;
+    color:var(--ink);font-size:var(--t-body);line-height:1.5}
+  .page:last-child{page-break-after:auto}
+  .ph{position:absolute;top:0;left:0;right:0;height:18mm;padding:8mm 16mm 0;
+    display:flex;align-items:flex-end;justify-content:space-between;
+    border-bottom:1px solid var(--grey-100)}
+  .ph .brand{display:flex;align-items:center;gap:8px}
+  .ph .brand .dot{width:10px;height:10px;border-radius:2px;background:var(--primary)}
+  .ph.p1 .brand .dot{background:var(--primary)}
+  .ph.p2 .brand .dot{background:var(--accent-blue)}
+  .ph.p3 .brand .dot{background:var(--accent-bronze)}
+  .ph .brand .t{font-size:var(--t-small);color:var(--grey-900);font-weight:600}
+  .ph .meta{font-size:var(--t-caption);color:var(--grey-600)}
+  .pf{position:absolute;left:0;right:0;bottom:0;height:14mm;padding:0 16mm;
+    display:flex;align-items:center;justify-content:space-between;
+    color:var(--grey-600);font-size:var(--t-caption);border-top:1px solid var(--grey-100)}
+  .pf .pn b{color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums}
+  .pbody{position:absolute;top:18mm;left:16mm;right:16mm;bottom:14mm;padding-top:14mm}
+
+  /* ---- Typography (§5) ----------------------------------------------- */
+  h1.t{font-size:var(--t-h1);line-height:1.05;letter-spacing:-0.01em;
+    margin:0;color:var(--grey-900);font-weight:700}
+  h2.t{font-size:var(--t-h2);line-height:1.15;margin:0 0 5mm;
+    color:var(--grey-900);font-weight:700;letter-spacing:-0.005em}
+  h3.t{font-size:var(--t-h3);margin:0 0 3mm;font-weight:600;color:var(--grey-900)}
+  .pbody h2.t:not(:first-child){margin-top:8mm}
+  .pbody h3.t:not(:first-child){margin-top:6mm}
+  h2.t + .panel,h2.t + .callout,h2.t + .tbl-wrap,h2.t + table{margin-top:0!important}
+  p{margin:0 0 8px}
+  .lede{color:var(--grey-900);font-size:11pt;line-height:1.55}
+  .muted{color:var(--grey-600)}
+  .eyebrow{font-size:var(--t-caption);letter-spacing:.18em;
+    text-transform:uppercase;color:var(--primary);font-weight:700}
+
+  /* ---- Cover (§6.A.2) ------------------------------------------------ */
+  .cover{background:#fff}
+  .cover .rail{position:absolute;left:0;top:0;bottom:0;width:18mm;background:var(--primary)}
+  .cover .rail .badge{position:absolute;top:18mm;left:50%;transform:translateX(-50%);
+    width:11mm;height:11mm;border-radius:50%;background:#fff;display:flex;
+    align-items:center;justify-content:center;color:var(--primary);font-weight:800;font-size:10pt}
+  .cover .rail .vt{position:absolute;bottom:14mm;left:50%;
+    writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);
+    color:rgba(255,255,255,.85);font-size:8.5pt;letter-spacing:.3em;text-transform:uppercase}
+  .cover-body{position:absolute;left:30mm;right:18mm;top:0;bottom:0;
+    padding:22mm 0 18mm;display:flex;flex-direction:column}
+  .cover-org{display:inline-flex;gap:14px;align-items:center;color:var(--grey-900);
+    font-size:11pt;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:6mm}
+  .cover-org .logo{width:42px;height:42px;display:block}
+  .cover h1{margin:6mm 0 4mm;font-size:48pt;line-height:1;letter-spacing:-0.02em;
+    color:var(--grey-900);font-weight:700}
+  .cover h1 .em{color:var(--primary);display:block}
+  .cover-eyebrow{display:inline-flex;gap:10px;align-items:center;color:var(--grey-600);
+    font-size:var(--t-small);letter-spacing:.22em;text-transform:uppercase;margin-top:2mm}
+  .cover-eyebrow .pip{width:24px;height:1.5px;background:var(--primary);display:inline-block}
+  .cover .sub{color:var(--grey-900);font-size:13pt;font-weight:500;max-width:140mm;margin-top:8mm;line-height:1.45}
+  .cover .dept-chain{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+    margin-top:8mm;padding:5mm 6mm;border:1px solid var(--grey-200);
+    border-left:3px solid var(--primary);background:var(--grey-100);border-radius:6px;
+    font-size:10pt;color:var(--grey-600);font-weight:500}
+  .cover .dept-chain .sep{color:var(--grey-300);font-weight:400}
+  .cover .dept-chain .dept.current{color:var(--primary);font-weight:700}
+  .cover .pillars{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pillar{border:1px solid var(--grey-200);border-radius:10px;padding:14px 14px 16px;background:#fff}
+  .pillar .pi{width:30px;height:30px;border-radius:8px;background:var(--primary-tint);
+    color:var(--primary);display:flex;align-items:center;justify-content:center;
+    margin-bottom:10px;font-weight:800;font-size:13pt}
+  .pillar h4{margin:0 0 4px;font-size:11pt;font-weight:700}
+  .pillar p{margin:0;color:var(--grey-600);font-size:var(--t-small);line-height:1.45}
+  .cover .meta-row{margin-top:8mm;padding-top:6mm;border-top:1px solid var(--grey-100);
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+    color:var(--grey-600);font-size:var(--t-small)}
+  .meta-row .vbig{color:var(--grey-900);font-weight:700;font-size:11pt;letter-spacing:.05em}
+  .meta-row .stack{display:flex;flex-direction:column;gap:2px}
+
+  /* ---- TOC (§6.A.3) -------------------------------------------------- */
+  .toc-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:18mm;row-gap:1.2mm;margin-top:6mm}
+  .toc-part{grid-column:1 / -1;font-size:var(--t-caption);letter-spacing:.18em;
+    text-transform:uppercase;color:var(--primary);font-weight:700;
+    padding:5mm 0 2mm;border-bottom:1px solid var(--primary-tint);margin-bottom:1mm}
+  .toc-part.blue{color:var(--accent-blue);border-bottom-color:var(--accent-blue-tint)}
+  .toc-part.bronze{color:var(--accent-bronze);border-bottom-color:#EBD9C5}
+  .toc-row{display:grid;grid-template-columns:22px 1fr auto;align-items:baseline;
+    gap:6px;padding:2px 0;font-size:var(--t-small);color:var(--grey-900)}
+  .toc-row .n{color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums}
+  .toc-row.blue .n{color:var(--accent-blue)}
+  .toc-row.bronze .n{color:var(--accent-bronze)}
+  .toc-row .ti{color:var(--grey-900)}
+  .toc-row .pg{color:var(--grey-600);font-variant-numeric:tabular-nums}
+
+  /* ---- Part Opener (§6.A.4) ------------------------------------------ */
+  .part-opener{position:absolute;inset:0;background:#fff}
+  .part-opener .accent-bar{position:absolute;top:0;bottom:0;left:0;width:8mm}
+  .part-opener.p1 .accent-bar{background:var(--primary)}
+  .part-opener.p2 .accent-bar{background:var(--accent-blue)}
+  .part-opener.p3 .accent-bar{background:var(--accent-bronze)}
+  .po-body{position:absolute;left:24mm;right:18mm;top:0;bottom:0;
+    padding-top:32mm;padding-bottom:12mm;display:flex;flex-direction:column}
+  .po-body .num{font-size:120pt;line-height:1;letter-spacing:-0.04em;font-weight:800;margin:0}
+  .part-opener.p1 .num{color:var(--primary)}
+  .part-opener.p2 .num{color:var(--accent-blue)}
+  .part-opener.p3 .num{color:var(--accent-bronze)}
+  .po-body .po-eyebrow{font-size:var(--t-caption);letter-spacing:.22em;
+    text-transform:uppercase;color:var(--grey-600);font-weight:700;margin-top:4mm}
+  .po-body h1{font-size:42pt;line-height:1.05;letter-spacing:-0.01em;
+    margin:6mm 0 4mm;color:var(--grey-900);font-weight:700}
+  .po-body .desc{font-size:13pt;line-height:1.55;color:var(--grey-700);max-width:155mm}
+  .po-body .pillars-row{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .po-body .pillar{background:var(--grey-100);border-color:transparent}
+
+  /* ---- Tables (§6.B.1) ----------------------------------------------- */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-small)}
+  .tbl thead th{background:var(--primary);color:#fff;text-align:left;padding:7px 10px;
+    font-size:var(--t-caption);letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+  .tbl thead th:first-child{border-top-left-radius:8px}
+  .tbl thead th:last-child{border-top-right-radius:8px}
+  .tbl tbody td{padding:5.5px 10px;border-bottom:1px solid var(--grey-100);
+    vertical-align:top;color:var(--grey-900)}
+  .tbl tbody tr:nth-child(even) td{background:#FAFAFB}
+  .tbl tbody tr:last-child td{border-bottom:none}
+  .tbl tbody tr:last-child td:first-child{border-bottom-left-radius:8px}
+  .tbl tbody tr:last-child td:last-child{border-bottom-right-radius:8px}
+  .tbl code{background:var(--grey-150);padding:1px 5px;border-radius:3px;
+    font-family:var(--mono);font-size:7.8pt}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;
+    font-size:7.6pt;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    background:var(--primary-tint);color:var(--primary-variant)}
+  .tag.b{background:var(--accent-blue-tint);color:#0A4F7A}
+  .tag.o{background:#F8E1DA;color:#7A2A18}
+  .tag.r{background:var(--error-tint);color:#7A0716}
+  .tag.amber{background:var(--warn-bg);color:#7B5A0F}
+  .tag.green{background:var(--primary-tint-soft);color:var(--primary-variant)}
+
+  /* ---- Callouts (§6.B.2) --------------------------------------------- */
+  .callout{border-radius:10px;padding:11px 14px;display:grid;
+    grid-template-columns:18px 1fr;gap:10px;align-items:flex-start;
+    font-size:var(--t-small);line-height:1.5}
+  .callout .ico{width:18px;height:18px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10pt}
+  .callout.info{background:var(--accent-blue-tint);color:#0A4F7A}
+  .callout.info .ico{background:var(--accent-blue)}
+  .callout.success{background:var(--primary-tint-soft);color:var(--primary-variant)}
+  .callout.success .ico{background:var(--primary)}
+  .callout.warn{background:var(--warn-bg);color:#7B5A0F}
+  .callout.warn .ico{background:#C28B14}
+  .callout.danger{background:#FBE9EC;color:#7A0716}
+  .callout.danger .ico{background:var(--error)}
+
+  /* ---- Code (§6.B.3) -------------------------------------------------- */
+  .code{background:#0F1A18;color:#E8F1EE;border-radius:10px;padding:11px 14px;
+    font-family:var(--mono);font-size:var(--t-mono);line-height:1.5;
+    white-space:pre-wrap;word-break:break-word;border:1px solid #08332A}
+  .code .c{color:#8AB8AC}
+  .code .k{color:#82D0B7}
+  .code .s{color:#F0C063}
+  .code .ok{color:#71D77F}
+  .code .bad{color:#E8919E}
+  .code .lab{color:#5DC9E0}
+  .code .dim{color:#6F8F87}
+  .code.light{background:var(--grey-150);color:var(--grey-900);border:1px solid var(--grey-200)}
+  .code.light .c{color:var(--grey-600)}
+  .code.light .k{color:var(--primary-variant)}
+  .code.light .s{color:var(--accent-bronze)}
+
+  /* ---- Phase strip / Arch (§6.B.4–B.5) ------------------------------- */
+  .phase-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .ps{border:1px solid var(--grey-200);border-radius:8px;padding:9px 8px;background:#fff}
+  .ps .pn{font-size:7.5pt;color:var(--grey-600);font-weight:700;letter-spacing:.1em}
+  .ps .lb{font-size:9pt;color:var(--grey-900);font-weight:700;margin-top:2px;line-height:1.25}
+  .ps.active{background:var(--primary);border-color:var(--primary)}
+  .ps.active .pn,.ps.active .lb{color:#fff}
+
+  .arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .arch .cell{border:1px solid var(--grey-200);border-radius:8px;padding:10px 8px;background:#fff;text-align:left}
+  .arch .cell .lbl{font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-600);font-weight:700}
+  .arch .cell .nm{font-size:10pt;font-weight:700;color:var(--grey-900);overflow-wrap:break-word;line-height:1.25;margin-top:3px}
+  .arch .cell.brain{background:var(--primary);border-color:var(--primary)}
+  .arch .cell.brain .lbl,.arch .cell.brain .nm{color:#fff}
+  .arch .cell.target{background:var(--primary-tint)}
+  .arch .cell.target .nm{color:var(--primary-variant)}
+  .arch .cell.blue{background:var(--accent-blue-tint)}
+  .arch .cell.blue .nm{color:#0A4F7A}
+  .arch .cell.amber{background:var(--warn-bg)}
+  .arch .cell.amber .nm{color:#7B5A0F}
+
+  /* ---- KPIs (§6.B.6) -------------------------------------------------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:2mm}
+  .kpi{border:1px solid var(--grey-200);border-radius:10px;padding:11px 12px;background:#fff}
+  .kpi .v{font-family:var(--mono);font-size:22pt;font-weight:800;color:var(--primary);line-height:1;letter-spacing:-0.02em}
+  .kpi .l{font-size:7.8pt;color:var(--grey-600);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-top:6px}
+  .kpi.blue .v{color:var(--accent-blue)}
+  .kpi.amber .v{color:#C28B14}
+  .kpi.red .v{color:var(--error)}
+
+  /* ---- Steps (§6.B.7) ------------------------------------------------- */
+  .steps{display:flex;flex-direction:column;gap:6px}
+  .step{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;
+    border:1px solid var(--grey-200);border-radius:10px;padding:9px 11px;background:#fff}
+  .step .b{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10pt}
+  .step h5{margin:0 0 2px;font-size:10pt;font-weight:700;color:var(--grey-900)}
+  .step p{margin:0;color:var(--grey-700);font-size:var(--t-small);line-height:1.45}
+
+  /* ---- Tools grid (§6.B.8) ------------------------------------------- */
+  .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tool{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--grey-200);
+    border-radius:8px;font-family:var(--mono);font-size:8.5pt;color:var(--grey-900);background:#fff}
+  .tool .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none}
+  .tool .dot.b{background:var(--accent-blue)}
+  .tool .dot.o{background:var(--accent-orange)}
+  .tool .dot.bronze{background:var(--accent-bronze)}
+
+  /* ---- Cheat sheet (§6.B.10) ----------------------------------------- */
+  .cheat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:2mm}
+  .cheat .card{border:1px solid var(--grey-200);border-radius:10px;padding:10px 12px;background:#fff}
+  .cheat .card h4{margin:0 0 6px;font-size:10pt;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--grey-900)}
+  .cheat .card h4 .ic{width:18px;height:18px;border-radius:5px;background:var(--primary-tint);
+    color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:9.5pt}
+  .cheat .card ul{margin:0;padding-left:14px;color:var(--grey-700);font-size:7.9pt;line-height:1.45}
+  .cheat .card ul li{margin-bottom:1.5px}
+
+  /* ---- Item rows (§6.B.14) ------------------------------------------- */
+  .item-rows{display:flex;flex-direction:column;border-top:1px solid var(--grey-100)}
+  .ir{display:grid;grid-template-columns:38% 62%;gap:10px;padding:7px 0;
+    border-bottom:1px solid var(--grey-100);font-size:var(--t-small);align-items:start}
+  .ir .k{font-weight:700;color:var(--grey-900)}
+  .ir .v{color:var(--grey-700);line-height:1.5}
+
+  /* ---- Lists --------------------------------------------------------- */
+  ul.clean{margin:0;padding-left:18px;color:var(--grey-900);font-size:var(--t-small);line-height:1.55}
+  ul.clean li{margin-bottom:3px}
+  ul.dewa{list-style:none;margin:0;padding:0;font-size:var(--t-small);line-height:1.55;color:var(--grey-900)}
+  ul.dewa li{position:relative;padding-left:14px;margin-bottom:3px}
+  ul.dewa li::before{content:"";position:absolute;left:0;top:6px;width:8px;height:8px;
+    border-radius:2px;background:var(--primary)}
+
+  /* ---- Panels & grids ------------------------------------------------- */
+  .panel{border:1px solid var(--grey-200);border-radius:10px;padding:11px 13px;background:#fff}
+  .panel h4{margin:0 0 5px;font-size:10pt;font-weight:700;color:var(--grey-900)}
+  .panel p{margin:0;color:var(--grey-700);font-size:var(--t-small);line-height:1.5}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+  /* ---- Section number (§6.A.6) --------------------------------------- */
+  .section-no{width:34px;height:34px;border-radius:8px;background:var(--primary);
+    color:#fff;display:inline-flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14pt;vertical-align:middle;margin-right:10px}
+
+  /* ---- Group header (§6.A.7) ----------------------------------------- */
+  .group-hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+    border-bottom:1px solid var(--grey-100);padding-bottom:4px;margin:6mm 0 3mm}
+  .group-hd .lf{display:flex;align-items:baseline;gap:8px}
+  .group-hd .num{font-family:var(--mono);font-size:11pt;color:var(--primary);font-weight:700;letter-spacing:.04em}
+  .group-hd .ti{font-size:13pt;font-weight:700;color:var(--grey-900)}
+  .group-hd .ct{font-size:7.8pt;letter-spacing:.18em;text-transform:uppercase;color:var(--grey-600);font-weight:700}
+
+  /* ---- Pill (§6.B.12) ------------------------------------------------ */
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+    background:var(--primary-tint-soft);color:var(--primary-variant);
+    font-size:7.6pt;letter-spacing:.12em;text-transform:uppercase;font-weight:700;vertical-align:middle}
+  .pill .dt{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+  .pill.blue{background:var(--accent-blue-tint);color:#0A4F7A}
+  .pill.blue .dt{background:var(--accent-blue)}
+  .pill.bronze{background:#EBD9C5;color:var(--accent-bronze)}
+  .pill.bronze .dt{background:var(--accent-bronze)}
+
+  /* ---- Print --------------------------------------------------------- */
+  @media print{
+    body{background:#fff;padding:0;margin:0}
+    .page{box-shadow:none;margin:0;page-break-after:always;break-after:page;break-inside:avoid}
+    .page:last-child{page-break-after:auto;break-after:auto}
+    *,*::before,*::after{
+      -webkit-print-color-adjust:exact!important;
+      print-color-adjust:exact!important;
+      color-adjust:exact!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Page 1 — Cover ============================================== -->
+<section class="page cover" data-screen-label="01 Cover">
+  <div class="rail">
+    <div class="badge">v1.0</div>
+    <div class="vt">DEWA · ADK · DASHBOARD</div>
+  </div>
+  <div class="cover-body">
+    <div class="cover-org">
+      <svg class="logo" viewBox="0 0 668 671" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DEWA">
+        <path d="M10.1124 305.569C10.1124 298.585 10.6179 291.713 11.0673 284.841C15.9354 217.814 44.5437 154.743 91.7252 107.017C174.308 23.6863 300.184 1.34806 406.269 51.1975C417.994 53.1093 429.602 55.6857 441.037 58.9143C395.293 30.0236 342.319 14.731 288.259 14.8104C128.606 15.3074 -0.432866 145.467 0.00208065 305.569C-0.305456 386.865 33.4917 464.544 93.1295 519.611C86.9002 509.263 81.2739 498.562 76.2789 487.561C33.3643 436.706 9.9081 372.19 10.1124 305.569Z" fill="url(#dewa-paint0)"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M69.8974 238.657C118.591 122.275 232.474 46.8334 358.328 47.5861C440.528 47.8248 519.265 80.8113 577.205 139.284C635.145 197.757 667.538 276.923 667.255 359.355C667.207 485.567 591.257 599.289 474.895 647.381C358.533 695.473 224.735 668.439 136.024 578.911C47.3124 489.383 21.2034 355.04 69.8974 238.657ZM104.028 407.829C141.631 497.778 229.618 556.106 326.876 555.559C459.133 555.093 566.015 447.279 565.704 314.649C565.68 217.115 507.001 129.224 417.086 92.043C327.171 54.8619 223.771 75.7312 155.2 144.9C86.6292 214.068 66.4251 317.88 104.028 407.829Z" fill="url(#dewa-paint1)"/>
+        <path d="M576.899 305.624C576.946 205.481 525.699 112.332 441.196 58.969C429.649 55.7469 417.928 53.1893 406.09 51.3086C435.534 65.1455 462.352 84.0148 485.344 107.072C503.231 125.269 518.608 145.785 531.065 168.074C592.302 277.791 573.598 414.923 485.232 504.12C433.183 556.683 362.369 586.243 288.502 586.243C214.634 586.243 143.82 556.683 91.7714 504.12C86.4915 498.881 81.6049 493.305 76.8306 487.616C81.8256 498.617 87.4519 509.318 93.6811 519.666C146.707 569.068 216.433 596.481 288.81 596.383C448.423 595.855 577.396 465.686 576.899 305.624V305.624Z" fill="url(#dewa-paint2)"/>
+        <path d="M143.165 94.6795C196.528 40.7436 269.157 10.407 344.922 10.407C420.687 10.407 493.316 40.7436 546.679 94.6795C564.991 113.337 580.761 134.341 593.58 157.146C604.928 170.603 615.148 184.978 624.136 200.123C577.14 62.8162 437.859 -20.1202 295.147 4.22383C152.435 28.5679 48.3321 153.021 49.2512 298.188C49.2512 308.947 49.869 319.367 50.88 329.788C52.5544 311.927 55.7872 294.248 60.541 276.953C65.4526 208.24 94.7674 143.569 143.165 94.6795V94.6795Z" fill="url(#dewa-paint3)"/>
+        <path d="M344.689 596.322C440.64 595.67 530.396 548.677 585.776 470.097C641.157 391.517 655.372 290.985 623.958 200.063C614.971 184.918 604.751 170.543 593.403 157.086C656.087 269.584 636.959 410.103 546.502 501.637C493.169 555.629 420.529 586.004 344.745 586.004C268.961 586.004 196.321 555.629 142.987 501.637C89.2914 447.618 59.2223 374.401 59.4088 298.128C59.4088 291.031 59.8019 283.934 60.3636 276.893C55.6097 294.188 52.377 311.867 50.7026 329.728C66.3003 480.906 193.131 595.92 344.689 596.322V596.322Z" fill="url(#dewa-paint4)"/>
+        <defs>
+          <linearGradient id="dewa-paint0" x1="502.056" y1="128.929" x2="202.813" y2="-63.2795" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FEF6F5"/><stop offset="0.07" stop-color="#FDEFF0"/>
+            <stop offset="0.17" stop-color="#FBDBE1"/><stop offset="0.29" stop-color="#F8BAC8"/>
+            <stop offset="0.42" stop-color="#F38DA6"/><stop offset="0.57" stop-color="#ED537A"/>
+            <stop offset="0.73" stop-color="#E50D46"/><stop offset="0.76" stop-color="#E4003C"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint1" x1="46.3399" y1="339.767" x2="475.329" y2="780.141" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F5F9ED"/><stop offset="0.24" stop-color="#98C449"/>
+            <stop offset="0.33" stop-color="#91C04A"/><stop offset="0.47" stop-color="#7EB54C"/>
+            <stop offset="0.63" stop-color="#5EA350"/><stop offset="0.82" stop-color="#338A56"/>
+            <stop offset="1" stop-color="#006D5C"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint2" x1="54.066" y1="-130.926" x2="54.066" y2="730.807" gradientUnits="userSpaceOnUse">
+            <stop stop-color="white"/><stop offset="1" stop-color="#97C347"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint3" x1="698.62" y1="252.618" x2="682.82" y2="-20.4573" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#EAF0FA"/><stop offset="0.15" stop-color="#E6EEF9"/>
+            <stop offset="0.28" stop-color="#DCE8F6"/><stop offset="0.41" stop-color="#C9DEF1"/>
+            <stop offset="0.53" stop-color="#B0D0EA"/><stop offset="0.65" stop-color="#8FBEE1"/>
+            <stop offset="0.77" stop-color="#66A8D6"/><stop offset="0.89" stop-color="#378EC9"/>
+            <stop offset="1" stop-color="#0070BA"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint4" x1="175.762" y1="145.888" x2="175.762" y2="580.911" gradientUnits="userSpaceOnUse">
+            <stop stop-color="white"/><stop offset="1" stop-color="#C7DC9A"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      Dubai Electricity &amp; Water Authority
+    </div>
+    <h1>Release Management<span class="em">Dashboard</span></h1>
+    <div class="cover-eyebrow"><span class="pip"></span>Agent Development Kit · User Manual</div>
+    <p class="sub">Real-time CAB readiness and cut-over execution visibility for the SAP SRM implementation — a single dashboard suite for leadership, PMO, and release governance.</p>
+    <div class="dept-chain">
+      <span class="dept">Innovation and the Future</span>
+      <span class="sep">›</span>
+      <span class="dept">Digital Solutions and Services</span>
+      <span class="sep">›</span>
+      <span class="dept current">Release Management</span>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pi">1</div>
+        <h4>Track</h4>
+        <p>Hierarchical CAB approval activities with live readiness percentage and zone classification.</p>
+      </div>
+      <div class="pillar">
+        <div class="pi">2</div>
+        <h4>Gate</h4>
+        <p>Cut-over dashboard unlocks automatically once CAB readiness reaches the 81% green threshold.</p>
+      </div>
+      <div class="pillar">
+        <div class="pi">3</div>
+        <h4>Deliver</h4>
+        <p>Excel-driven, regenerated on every browser request — no manual rebuild, no caching.</p>
+      </div>
+    </div>
+    <div class="meta-row">
+      <div class="stack"><span>Document</span><span class="vbig">Version 1.0</span></div>
+      <div class="stack"><span>Released</span><span class="vbig">May 2026</span></div>
+      <div class="stack"><span>Classification</span><span class="vbig">Internal Use Only</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Page 2 — Table of Contents ================================== -->
+<section class="page" data-screen-label="02 Contents">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <h1 class="t">Contents</h1>
+    <p class="lede muted">Eighteen pages covering the dashboard's mental model, business rules, layout reference, and operations playbook. Use the side rail to navigate parts.</p>
+
+    <div class="toc-grid">
+      <div class="toc-part">Foundation · The Dashboard at a Glance</div>
+      <div class="toc-row"><span class="n">0.1</span><span class="ti">Overview &amp; Audience</span><span class="pg">03</span></div>
+      <div class="toc-row"><span class="n">0.2</span><span class="ti">Architecture &amp; Mental Model</span><span class="pg">04</span></div>
+      <div class="toc-row"><span class="n">0.3</span><span class="ti">Invocation &amp; Access</span><span class="pg">05</span></div>
+      <div class="toc-row"><span class="n">0.4</span><span class="ti">Inputs &amp; Outputs</span><span class="pg">06</span></div>
+
+      <div class="toc-part">Part 1 · Business Rules &amp; Activities</div>
+      <div class="toc-row"><span class="n">1.1</span><span class="ti">Readiness Calculation &amp; Zones</span><span class="pg">08</span></div>
+      <div class="toc-row"><span class="n">1.2</span><span class="ti">CAB Approval Activities</span><span class="pg">09</span></div>
+      <div class="toc-row"><span class="n">1.3</span><span class="ti">Cut-Over Activities</span><span class="pg">10</span></div>
+
+      <div class="toc-part blue">Part 2 · Dashboard Specifications</div>
+      <div class="toc-row blue"><span class="n">2.1</span><span class="ti">CAB Dashboard Layout</span><span class="pg">12</span></div>
+      <div class="toc-row blue"><span class="n">2.2</span><span class="ti">Cut-Over Dashboard Layout</span><span class="pg">13</span></div>
+      <div class="toc-row blue"><span class="n">2.3</span><span class="ti">UI Components &amp; Status System</span><span class="pg">14</span></div>
+
+      <div class="toc-part bronze">Part 3 · Operations &amp; Support</div>
+      <div class="toc-row bronze"><span class="n">3.1</span><span class="ti">Data Refresh Workflow</span><span class="pg">16</span></div>
+      <div class="toc-row bronze"><span class="n">3.2</span><span class="ti">Troubleshooting</span><span class="pg">17</span></div>
+      <div class="toc-row bronze"><span class="n">3.3</span><span class="ti">Maintenance &amp; Roadmap</span><span class="pg">18</span></div>
+
+      <div class="toc-part">Reference</div>
+      <div class="toc-row"><span class="n">R.1</span><span class="ti">Cheat Sheet</span><span class="pg">19</span></div>
+      <div class="toc-row"><span class="n">R.2</span><span class="ti">Document Sign-off</span><span class="pg">20</span></div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>02</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 3 — Overview & Audience ================================ -->
+<section class="page" data-screen-label="03 Overview">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">0.1 · Foundation</span>
+    <h1 class="t" style="margin-top:3mm">Overview &amp; Audience</h1>
+    <p class="lede muted">A leadership-facing status surface for the SAP SRM Implementation — combining Change Advisory Board approvals and cut-over execution into one continuous narrative.</p>
+
+    <h2 class="t">What the skill produces</h2>
+    <div class="grid-2">
+      <div class="panel">
+        <h4>CAB Dashboard</h4>
+        <p>Hierarchical view of Change Advisory Board approvals — Information Security, TCoE, UAT sign-off, DX, EXM. Always visible; computes a single Go-Live Readiness percentage.</p>
+      </div>
+      <div class="panel">
+        <h4>Cut-Over Dashboard</h4>
+        <p>Execution view of cut-over tasks (transport imports, validation, smoke tests, go-live announcement). Appears only when CAB readiness reaches the 81% green zone.</p>
+      </div>
+    </div>
+
+    <h2 class="t">Who it is for</h2>
+    <div class="grid-3">
+      <div class="panel"><h4>Decision-makers</h4><p>Steering Committee, IT Leadership, Executive Stakeholders, Business Owners.</p></div>
+      <div class="panel"><h4>Coordinators</h4><p>PMO and Release Managers running CAB cadence and the cut-over runbook.</p></div>
+      <div class="panel"><h4>Reviewers</h4><p>CAB members and approvers tracking their own and dependent items.</p></div>
+    </div>
+
+    <h2 class="t">Why it exists</h2>
+    <div class="callout info">
+      <div class="ico">i</div>
+      <div>Approval state for an SAP SRM go-live is split across multiple Information Security streams, TCoE, UAT, DX and EXM. Without a single roll-up, leadership cannot answer "are we ready?" in one number. The dashboard collapses that question into a colour and a percentage — and gates cut-over visibility behind it.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>03</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 4 — Architecture & Mental Model ======================== -->
+<section class="page" data-screen-label="04 Architecture">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">0.2 · Foundation</span>
+    <h1 class="t" style="margin-top:3mm">Architecture &amp; Mental Model</h1>
+    <p class="lede muted">Excel is the source of truth. A small Node server reads the workbooks on every request, regenerates HTML, and serves three views. There is no database, no cache, no build step the user has to run.</p>
+
+    <h2 class="t">Data flow</h2>
+    <div class="arch">
+      <div class="cell"><div class="lbl">Source</div><div class="nm">CAB Status.xlsx</div></div>
+      <div class="cell"><div class="lbl">Source</div><div class="nm">Cutover.xlsx</div></div>
+      <div class="cell brain"><div class="lbl">Engine</div><div class="nm">server.js + build scripts</div></div>
+      <div class="cell target"><div class="lbl">Render</div><div class="nm">HTML dashboards</div></div>
+      <div class="cell blue"><div class="lbl">Consumer</div><div class="nm">Browser at :8080</div></div>
+    </div>
+
+    <h2 class="t">Request lifecycle</h2>
+    <div class="phase-strip">
+      <div class="ps"><div class="pn">01</div><div class="lb">Browser hits /</div></div>
+      <div class="ps"><div class="pn">02</div><div class="lb">302 → combined</div></div>
+      <div class="ps"><div class="pn">03</div><div class="lb">Read Excel</div></div>
+      <div class="ps"><div class="pn">04</div><div class="lb">Compute %</div></div>
+      <div class="ps active"><div class="pn">05</div><div class="lb">Render HTML</div></div>
+      <div class="ps"><div class="pn">06</div><div class="lb">Serve</div></div>
+    </div>
+
+    <h2 class="t">Three rendered views</h2>
+    <div class="tools-grid">
+      <div class="tool"><span class="dot"></span>/cab-dashboard.html</div>
+      <div class="tool"><span class="dot b"></span>/cutover-dashboard.html</div>
+      <div class="tool"><span class="dot bronze"></span>/combined-dashboard.html</div>
+    </div>
+
+    <h2 class="t">Build scripts</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">build-cab-dashboard.js</div><div class="v">Parses <code>CAB Status.xlsx</code>, computes readiness percentage, emits <code>cab-dashboard.html</code>.</div></div>
+      <div class="ir"><div class="k">build-cutover-dashboard.js</div><div class="v">Parses <code>Cutover.xlsx</code>, emits <code>cutover-dashboard.html</code> with the KPI strip and activity table.</div></div>
+      <div class="ir"><div class="k">build-dashboard.js</div><div class="v">Legacy combined renderer. The modern combined view is composed by the server from the two standalone outputs.</div></div>
+    </div>
+
+    <div class="callout success" style="margin-top:5mm">
+      <div class="ico">✓</div>
+      <div>Refresh the browser, and the dashboard re-reads Excel. There is no separate "publish" or "deploy" step.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>04</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 5 — Invocation & Access ================================ -->
+<section class="page" data-screen-label="05 Invocation">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">0.3 · Foundation</span>
+    <h1 class="t" style="margin-top:3mm">Invocation &amp; Access</h1>
+    <p class="lede muted">The dashboard is invoked through a natural-language phrase to the agent, or directly via the server on port 8080.</p>
+
+    <h2 class="t">Trigger phrases</h2>
+    <ul class="dewa">
+      <li><strong>"open the release dashboard"</strong> — canonical invocation.</li>
+      <li><strong>"open the dashboard"</strong> — accepted when no other dashboard is in context.</li>
+      <li><strong>"show me the combined view"</strong> — same intent, alternate phrasing.</li>
+      <li><strong>"open the cutover dashboard"</strong> / <strong>"open the CAB dashboard"</strong> — also accepted.</li>
+    </ul>
+
+    <h2 class="t">What the agent does</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="b">1</div>
+        <div>
+          <h5>Check port 8080</h5>
+          <p>Uses <code>Get-NetTCPConnection -LocalPort 8080 -State Listen</code> to detect a running server.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="b">2</div>
+        <div>
+          <h5>Start server if needed</h5>
+          <p>If nothing is listening, runs <code>node server.js</code> from the project root in the background.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="b">3</div>
+        <div>
+          <h5>Open the browser</h5>
+          <p>Launches <code>http://localhost:8080/</code> — the root URL 302-redirects to <code>combined-dashboard.html</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="t">URL reference</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:34%">View</th><th>URL</th><th style="width:14%">Default</th></tr></thead>
+      <tbody>
+        <tr><td>Combined (recommended)</td><td><code>http://localhost:8080/combined-dashboard.html</code></td><td><span class="tag green">Yes</span></td></tr>
+        <tr><td>CAB dashboard</td><td><code>http://localhost:8080/cab-dashboard.html</code></td><td>—</td></tr>
+        <tr><td>Cut-over dashboard</td><td><code>http://localhost:8080/cutover-dashboard.html</code></td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn" style="margin-top:5mm">
+      <div class="ico">!</div>
+      <div>Do not restart the server if port 8080 is already listening. The browser refresh alone re-reads Excel — restarting only adds latency.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>05</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 6 — Inputs & Outputs =================================== -->
+<section class="page" data-screen-label="06 Inputs Outputs">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">0.4 · Foundation</span>
+    <h1 class="t" style="margin-top:3mm">Inputs &amp; Outputs</h1>
+    <p class="lede muted">Two Excel workbooks in, three HTML views out. Knowing exactly which worksheet and column drives which surface makes the difference between a five-second refresh and a build failure.</p>
+
+    <h2 class="t">Source workbooks</h2>
+    <table class="tbl">
+      <thead><tr><th>Workbook</th><th>Worksheet</th><th>Drives</th><th>Key columns</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>CAB Status.xlsx</code></td>
+          <td>Header Details</td>
+          <td>Dashboard &amp; project titles</td>
+          <td>Dashboard Title, Project Title, Project Objective</td>
+        </tr>
+        <tr>
+          <td><code>CAB Status.xlsx</code></td>
+          <td>CAB Status</td>
+          <td>CAB activity tree, readiness %</td>
+          <td>Activity ID, Activity Name, Owner, Status, Target Date</td>
+        </tr>
+        <tr>
+          <td><code>Cutover.xlsx</code></td>
+          <td>Cutover</td>
+          <td>Cut-over KPIs &amp; activity table</td>
+          <td>Activity ID, Activity Name, Owner, Date, Time, Status</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Rendered outputs</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">cab-dashboard.html</div><div class="v">Standalone CAB readiness view with the hierarchical activity tree and Go-Live Readiness bar.</div></div>
+      <div class="ir"><div class="k">cutover-dashboard.html</div><div class="v">Standalone cut-over view with four KPI tiles and the activity execution table.</div></div>
+      <div class="ir"><div class="k">combined-dashboard.html</div><div class="v">CAB followed by Cut-Over with no divider — Cut-Over hidden unless CAB readiness ≥ 81%.</div></div>
+    </div>
+
+    <h2 class="t">Asset folder</h2>
+    <pre class="code light"><span class="c">// Project root</span>
+Release Management/
+├── Assets/
+│   ├── <span class="k">CAB Status.xlsx</span>
+│   └── <span class="k">Cutover.xlsx</span>
+└── Skills/
+    └── SKILL.md</pre>
+
+    <div class="callout info" style="margin-top:4mm">
+      <div class="ico">i</div>
+      <div>Column headers in the worksheets must match the build script's expected names exactly. Renaming a column in Excel without a corresponding code update is the most common cause of "missing data" rendering.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>06</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 7 — Part 1 Opener ====================================== -->
+<section class="page" data-screen-label="07 Part 1 Opener">
+  <div class="part-opener p1">
+    <div class="accent-bar"></div>
+    <div class="po-body">
+      <p class="num">01</p>
+      <div class="po-eyebrow">Part 1 · The rules behind the colours</div>
+      <h1>Business Rules<br>&amp; Activities</h1>
+      <p class="desc">How readiness is calculated, what gets tracked, and which threshold flips the dashboard from amber to green — unlocking cut-over visibility.</p>
+      <div class="pillars-row">
+        <div class="pillar">
+          <h4>One formula</h4>
+          <p>(Completed ÷ Total) × 100, applied uniformly to CAB and cut-over.</p>
+        </div>
+        <div class="pillar">
+          <h4>Three zones</h4>
+          <p>Red &lt; 40%, Amber 40–80%, Green ≥ 81% with go-live approved.</p>
+        </div>
+        <div class="pillar">
+          <h4>One gate</h4>
+          <p>81% CAB readiness unlocks the Cut-Over dashboard in the combined view.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Page 8 — Readiness Calculation ============================== -->
+<section class="page" data-screen-label="08 Readiness">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">1.1 · Business Rules</span>
+    <h1 class="t" style="margin-top:3mm">Readiness Calculation &amp; Zones</h1>
+    <p class="lede muted">One arithmetic. Three zones. Everything else on the dashboard is presentation around this number.</p>
+
+    <h2 class="t">The formula</h2>
+    <pre class="code"><span class="c">// Go-Live Readiness</span>
+readiness % = (<span class="ok">Completed Activities</span> / <span class="lab">Total Activities</span>) × 100</pre>
+
+    <h2 class="t">Zone thresholds</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:18%">Zone</th><th style="width:20%">Range</th><th>Meaning</th><th style="width:24%">Effect on combined view</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag r">Red</span></td><td>&lt; 40%</td><td>Not started or significantly behind. Escalation expected.</td><td>Cut-over dashboard hidden</td></tr>
+        <tr><td><span class="tag amber">Amber</span></td><td>40% – 80%</td><td>In progress or at risk. Steering attention required.</td><td>Cut-over dashboard hidden</td></tr>
+        <tr><td><span class="tag green">Green</span></td><td>≥ 81%</td><td>Go-Live approved. Cut-over begins.</td><td>Cut-over dashboard appears below CAB</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Status classification</h2>
+    <div class="grid-3">
+      <div class="panel"><h4><span class="tag green">Green</span></h4><p>Activity is <strong>Completed</strong> or marked <strong>Ready</strong>. Counts toward the numerator.</p></div>
+      <div class="panel"><h4><span class="tag amber">Amber</span></h4><p>Activity is <strong>In Progress</strong> or <strong>At Risk</strong>. Does not count as complete.</p></div>
+      <div class="panel"><h4><span class="tag r">Red</span></h4><p>Activity is <strong>Not Started</strong> or <strong>Blocked</strong>. Does not count as complete.</p></div>
+    </div>
+
+    <h2 class="t">Two readouts at the top of every view</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v">%</div><div class="l">Go-Live Readiness</div></div>
+      <div class="kpi"><div class="v">✓</div><div class="l">Completed count</div></div>
+      <div class="kpi amber"><div class="v">…</div><div class="l">In progress count</div></div>
+      <div class="kpi red"><div class="v">✕</div><div class="l">Not started count</div></div>
+    </div>
+
+    <div class="callout success" style="margin-top:5mm">
+      <div class="ico">✓</div>
+      <div>The 81% green threshold is the single behavioural gate in the whole product. Everything else is reporting.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>08</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 9 — CAB Activities ===================================== -->
+<section class="page" data-screen-label="09 CAB Activities">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">1.2 · Business Rules</span>
+    <h1 class="t" style="margin-top:3mm">CAB Approval Activities</h1>
+    <p class="lede muted">The CAB Status worksheet drives a three-level hierarchy. Each leaf carries a status; parents roll up visually but the readiness calculation treats every tracked activity equally.</p>
+
+    <div class="group-hd">
+      <div class="lf"><span class="num">1.</span><span class="ti">Change Advisory Board</span></div>
+      <div class="ct">Root · 5 children</div>
+    </div>
+
+    <h3 class="t">1.1 Information Security Approval (ISRP)</h3>
+    <ul class="dewa">
+      <li><strong>1.1.1</strong> &nbsp;Cyber Security Architecture (CSA)</li>
+      <li><strong>1.1.2</strong> &nbsp;Identity Access Management (IAM)</li>
+      <li><strong>1.1.3</strong> &nbsp;Cyber Security Engineering (CSE)</li>
+      <li><strong>1.1.4</strong> &nbsp;Cyber Security Testing Clearance</li>
+      <li><strong>1.1.5</strong> &nbsp;DCC — Digital Command Centre</li>
+      <li><strong>1.1.6</strong> &nbsp;Cyber Defense Centre (CDC)</li>
+      <li><strong>1.1.7</strong> &nbsp;Cyber Exposure Management (CEM)</li>
+    </ul>
+
+    <div class="grid-2" style="margin-top:6mm">
+      <div class="panel">
+        <h4>1.2 Testing Centre of Excellence (TCoE)</h4>
+        <p>End-to-end test coverage sign-off across the integrated SRM landscape.</p>
+      </div>
+      <div class="panel">
+        <h4>1.3 User Acceptance Testing (UAT) Sign-off</h4>
+        <p>Business stakeholder acceptance of the production-equivalent build.</p>
+      </div>
+      <div class="panel">
+        <h4>1.4 Design Testing Approval (DX)</h4>
+        <p>Confirmation that delivered screens and flows match approved design specifications.</p>
+      </div>
+      <div class="panel">
+        <h4>1.5 Experience Management Approval (EXM)</h4>
+        <p>Final experience-layer sign-off before go-live announcement.</p>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:5mm">
+      <div class="ico">i</div>
+      <div>The Activity ID column in the worksheet is what enforces hierarchy in the rendered tree. Editing an ID (for example, demoting 1.1.4 to 1.2.1) reorganises the dashboard on next refresh — no other change is required.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>09</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 10 — Cutover Activities ================================ -->
+<section class="page" data-screen-label="10 Cutover Activities">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">1.3 · Business Rules</span>
+    <h1 class="t" style="margin-top:3mm">Cut-Over Activities</h1>
+    <p class="lede muted">Cut-over is the execution sequence that runs after CAB approval. Tasks are flat (no hierarchy), each with an owner, a scheduled date and time, and a status.</p>
+
+    <h2 class="t">Standard sequence</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:42%">Activity</th><th>Description</th><th style="width:14%">Phase</th></tr></thead>
+      <tbody>
+        <tr><td>Import Transport Requests (TR)</td><td>Move transports from staging to the production landscape.</td><td><span class="tag b">Deploy</span></td></tr>
+        <tr><td>Validate Transport Requests (TR)</td><td>Confirm imports completed without error; resolve any retrofits.</td><td><span class="tag b">Deploy</span></td></tr>
+        <tr><td>Maintain Table</td><td>Apply post-import table-level configuration changes.</td><td><span class="tag b">Configure</span></td></tr>
+        <tr><td>Deploy API's</td><td>Publish integration endpoints to the production gateway.</td><td><span class="tag b">Deploy</span></td></tr>
+        <tr><td>Smoke Testing</td><td>Quick verification of the critical user journeys in production.</td><td><span class="tag amber">Verify</span></td></tr>
+        <tr><td>Go-Live Announcement</td><td>Formal communication to stakeholders and end users.</td><td><span class="tag green">Announce</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Activity fields</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">Activity Description</div><div class="v">Human-readable task name. Drives the first column of the activity table.</div></div>
+      <div class="ir"><div class="k">Activity Owner</div><div class="v">Single accountable person — typically a senior engineer or release manager.</div></div>
+      <div class="ir"><div class="k">Date</div><div class="v">Scheduled cut-over date. Rendered in the table alongside time for the runbook.</div></div>
+      <div class="ir"><div class="k">Time</div><div class="v">Scheduled cut-over time. Used together with date to drive the runbook timeline.</div></div>
+      <div class="ir"><div class="k">Status</div><div class="v">Completed / In Progress / Not Started — feeds the KPI tiles and the row badge.</div></div>
+    </div>
+
+    <div class="callout warn" style="margin-top:5mm">
+      <div class="ico">!</div>
+      <div>Cut-over activities are <strong>not visible</strong> until CAB readiness reaches 81%. If you need to inspect them before that gate, open <code>/cutover-dashboard.html</code> directly — it bypasses the gate.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>10</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 11 — Part 2 Opener ===================================== -->
+<section class="page" data-screen-label="11 Part 2 Opener">
+  <div class="part-opener p2">
+    <div class="accent-bar"></div>
+    <div class="po-body">
+      <p class="num">02</p>
+      <div class="po-eyebrow">Part 2 · How the surface looks</div>
+      <h1>Dashboard<br>Specifications</h1>
+      <p class="desc">Layout reference for the CAB and Cut-Over dashboards, the shared status system, and the interaction model — what every element does and where it lives.</p>
+      <div class="pillars-row">
+        <div class="pillar">
+          <h4>CAB layout</h4>
+          <p>Centered header, readiness bar, hierarchical activity tree with expand/collapse.</p>
+        </div>
+        <div class="pillar">
+          <h4>Cut-Over layout</h4>
+          <p>Four KPI tiles followed by a flat activity table with row-level status badges.</p>
+        </div>
+        <div class="pillar">
+          <h4>Shared system</h4>
+          <p>One colour palette, one status vocabulary, one typography scale across both views.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Page 12 — CAB Dashboard Layout ============================== -->
+<section class="page" data-screen-label="12 CAB Layout">
+  <header class="ph p2">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">2.1 · Specifications</span>
+    <h1 class="t" style="margin-top:3mm">CAB Dashboard Layout <span class="pill blue"><span class="dt"></span>Always visible</span></h1>
+    <p class="lede muted">The CAB dashboard is the canonical readiness surface — opened first, always rendered, and the gate-keeper for everything below it.</p>
+
+    <h2 class="t">Header section</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">Logo / title area</div><div class="v">"GO-LIVE Readiness Dashboard" — centered, bold, 34px.</div></div>
+      <div class="ir"><div class="k">Project info</div><div class="v">Project title and objective — centered, descriptive, pulled from the Header Details worksheet.</div></div>
+      <div class="ir"><div class="k">Readiness bar</div><div class="v">Horizontal bar showing the readiness percentage (zone-coloured), with three count badges to the right: ✅ Completed · ⚠️ In Progress · 🔴 Not Started.</div></div>
+    </div>
+
+    <h2 class="t">Main content</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">Controls</div><div class="v">Expand All / Collapse All buttons sit above the tree. Tree state is local to the page session.</div></div>
+      <div class="ir"><div class="k">Activity tree</div><div class="v">Hierarchical list with index numbering (1, 1.1, 1.1.1 …), per-row expand/collapse, status badge, and target date.</div></div>
+      <div class="ir"><div class="k">Hover behaviour</div><div class="v">Parent rows highlight on hover to signal that they are expandable.</div></div>
+    </div>
+
+    <h2 class="t">Visual rules</h2>
+    <ul class="dewa">
+      <li>White background with subtle borders — no chrome competes with the activity tree.</li>
+      <li>Status badges are colour-coded (green / amber / red) and carry both icon and short label.</li>
+      <li>Grid layout is responsive — column widths recalculate when the viewport narrows.</li>
+      <li>No footer — the clean presentation deliberately omits technical metadata.</li>
+    </ul>
+
+    <div class="callout info" style="margin-top:5mm">
+      <div class="ico">i</div>
+      <div>The expand/collapse state is intentionally not persisted. Leadership reviews typically start with everything collapsed and drill in only when a parent is amber or red.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>12</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 13 — Cutover Dashboard Layout ========================== -->
+<section class="page" data-screen-label="13 Cutover Layout">
+  <header class="ph p2">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">2.2 · Specifications</span>
+    <h1 class="t" style="margin-top:3mm">Cut-Over Dashboard Layout <span class="pill blue"><span class="dt"></span>Gated · ≥ 81%</span></h1>
+    <p class="lede muted">The execution view. KPI strip on top, single flat activity table below — designed to be glanced at during the cut-over window.</p>
+
+    <h2 class="t">Display conditions</h2>
+    <ul class="dewa">
+      <li>Visible only when CAB readiness ≥ 81%.</li>
+      <li>In the combined view, sits directly below CAB with <strong>no grey divider</strong> — the two surfaces flow as one document.</li>
+      <li>Accessible directly via <code>/cutover-dashboard.html</code> regardless of CAB state (operational override).</li>
+    </ul>
+
+    <h2 class="t">Header section</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">Title</div><div class="v">"Cut-Over Activities Dashboard" — centered, 28px.</div></div>
+      <div class="ir"><div class="k">Project info</div><div class="v">Project name only. Descriptive metadata is deliberately omitted.</div></div>
+    </div>
+
+    <h2 class="t">KPI strip · four tiles</h2>
+    <div class="kpis">
+      <div class="kpi blue"><div class="v">%</div><div class="l">Cut-over progress</div></div>
+      <div class="kpi"><div class="v">✓</div><div class="l">Completed</div></div>
+      <div class="kpi amber"><div class="v">…</div><div class="l">In progress</div></div>
+      <div class="kpi red"><div class="v">✕</div><div class="l">Not started</div></div>
+    </div>
+
+    <h2 class="t">Activity table columns</h2>
+    <table class="tbl">
+      <thead><tr><th>Activity Description</th><th>Activity Owner</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Import Transport Requests</td><td>Release Engineer</td><td>2026-05-18</td><td>22:00</td><td><span class="tag amber">In Progress</span></td></tr>
+        <tr><td>Validate Transport Requests</td><td>Release Engineer</td><td>2026-05-18</td><td>23:00</td><td><span class="tag r">Not Started</span></td></tr>
+        <tr><td>Smoke Testing</td><td>QA Lead</td><td>2026-05-19</td><td>02:00</td><td><span class="tag r">Not Started</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout success" style="margin-top:5mm">
+      <div class="ico">✓</div>
+      <div>The footer of the cut-over dashboard carries a single generation timestamp. No gate-readiness information is repeated — the user is already past the gate.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>13</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 14 — UI Components ===================================== -->
+<section class="page" data-screen-label="14 UI Components">
+  <header class="ph p2">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">2.3 · Specifications</span>
+    <h1 class="t" style="margin-top:3mm">UI Components &amp; Status System</h1>
+    <p class="lede muted">A small, consistent set of primitives appears across both dashboards. Master these and there is nothing else to learn about the surface.</p>
+
+    <h2 class="t">Interactive elements</h2>
+    <div class="grid-3">
+      <div class="panel"><h4>Expand / Collapse All</h4><p>Two buttons at the top of the CAB tree. Toggle every parent row in one click.</p></div>
+      <div class="panel"><h4>Expandable rows</h4><p>Any parent activity reveals its children when clicked. Indented icon flips orientation.</p></div>
+      <div class="panel"><h4>Status badges</h4><p>Icon + text, colour-coded. Hover does not reveal extra information — what you see is what is tracked.</p></div>
+    </div>
+
+    <h2 class="t">Colour system</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:24%">Role</th><th style="width:18%">Hex</th><th>Where it appears</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag green">Green</span></td><td><code>#1e8e3e</code></td><td>Completed / Ready status badges, green-zone readiness bar.</td></tr>
+        <tr><td><span class="tag amber">Amber</span></td><td><code>#c47f00</code></td><td>In Progress / At Risk status badges, amber-zone readiness bar.</td></tr>
+        <tr><td><span class="tag r">Red</span></td><td><code>#c5221f</code></td><td>Not Started / Blocked status badges, red-zone readiness bar.</td></tr>
+        <tr><td><span class="tag b">Blue</span></td><td><code>#1a73e8</code></td><td>Cut-over KPI tile accents and the "% progress" metric.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Typography &amp; spacing</h2>
+    <div class="grid-2">
+      <div class="panel"><h4>Typography</h4><p>System sans throughout (no web fonts). Hierarchy: 34px main title → 28px sub-title → 16px section → 14px body.</p></div>
+      <div class="panel"><h4>Spacing</h4><p>40px horizontal padding on the main canvas — chosen to read comfortably at the meeting-room projector distance.</p></div>
+    </div>
+
+    <h2 class="t">Responsiveness</h2>
+    <div class="callout info" style="margin-top:1mm">
+      <div class="ico">i</div>
+      <div>Grid columns recalculate down to roughly 720px viewport width. Below that the activity table reflows to two columns; below 480px each row stacks vertically.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>14</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 15 — Part 3 Opener ===================================== -->
+<section class="page" data-screen-label="15 Part 3 Opener">
+  <div class="part-opener p3">
+    <div class="accent-bar"></div>
+    <div class="po-body">
+      <p class="num">03</p>
+      <div class="po-eyebrow">Part 3 · Keeping it running</div>
+      <h1>Operations<br>&amp; Support</h1>
+      <p class="desc">Refresh workflow, the troubleshooting playbook for the failure modes you will actually see, and the maintenance cadence that keeps the dashboard trustworthy week over week.</p>
+      <div class="pillars-row">
+        <div class="pillar">
+          <h4>Refresh</h4>
+          <p>Edit Excel · save · reload the browser. No build step, no deploy.</p>
+        </div>
+        <div class="pillar">
+          <h4>Troubleshoot</h4>
+          <p>One playbook for the three failure modes that account for almost every incident.</p>
+        </div>
+        <div class="pillar">
+          <h4>Maintain</h4>
+          <p>Weekly Excel review, monthly column-header audit, quarterly browser-rendering check.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Page 16 — Data Refresh Workflow ============================= -->
+<section class="page" data-screen-label="16 Data Refresh">
+  <header class="ph p3">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">3.1 · Operations</span>
+    <h1 class="t" style="margin-top:3mm">Data Refresh Workflow</h1>
+    <p class="lede muted">Three steps, no exceptions. The whole point of the architecture is that refreshing the dashboard requires nothing more than a save and a reload.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="b">1</div>
+        <div>
+          <h5>Update the Excel workbook</h5>
+          <p>Open <code>CAB Status.xlsx</code> or <code>Cutover.xlsx</code> from <code>Release Management/Assets/</code>. Edit cells. Do not rename columns or worksheets — see <em>Column header contract</em> below.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="b">2</div>
+        <div>
+          <h5>Save with no exclusive lock</h5>
+          <p>Use File → Save (Ctrl+S) and then either close the workbook or accept that Excel will hold the lock. <strong>If Excel still has the file open with an exclusive lock, the build will fail.</strong></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="b">3</div>
+        <div>
+          <h5>Reload the browser</h5>
+          <p>Hard refresh (Ctrl+F5) is sufficient. The server re-reads Excel and regenerates HTML on every request — no caching at the dashboard level.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="t">Column header contract</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">CAB Status worksheet</div><div class="v">Must expose <code>Activity ID</code>, <code>Activity Name</code>, <code>Owner</code>, <code>Status</code>, <code>Target Date</code> — verbatim.</div></div>
+      <div class="ir"><div class="k">Header Details worksheet</div><div class="v">Must expose <code>Dashboard Title</code>, <code>Project Title</code>, <code>Project Objective</code>.</div></div>
+      <div class="ir"><div class="k">Cutover worksheet</div><div class="v">Must expose <code>Activity ID</code>, <code>Activity Name</code>, <code>Owner</code>, <code>Date</code>, <code>Time</code>, <code>Status</code>.</div></div>
+    </div>
+
+    <div class="callout danger" style="margin-top:5mm">
+      <div class="ico">!</div>
+      <div>Renaming a worksheet or column header — even adding a trailing space — is the most common silent-failure mode. The dashboard renders with missing rows or zeros; no error is shown in the browser.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>16</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 17 — Troubleshooting =================================== -->
+<section class="page" data-screen-label="17 Troubleshooting">
+  <header class="ph p3">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">3.2 · Operations</span>
+    <h1 class="t" style="margin-top:3mm">Troubleshooting</h1>
+    <p class="lede muted">Three failure modes account for almost every incident. Address them in the order shown — they are sorted by frequency.</p>
+
+    <h2 class="t">Common issues</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:24%">Issue</th><th style="width:32%">Cause</th><th>Resolution</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Build failed</strong> page in browser</td>
+          <td>Excel file is held open with an exclusive lock — Excel is currently editing it.</td>
+          <td>Close Excel (or release the file lock), then hard-refresh the browser.</td>
+        </tr>
+        <tr>
+          <td>Missing rows or status counts of zero</td>
+          <td>A column header was renamed in Excel (often with an invisible trailing space).</td>
+          <td>Restore the expected column header verbatim. Save. Reload.</td>
+        </tr>
+        <tr>
+          <td>File not found</td>
+          <td>Excel workbook moved, renamed, or deleted from <code>Release Management/Assets/</code>.</td>
+          <td>Verify both <code>CAB Status.xlsx</code> and <code>Cutover.xlsx</code> exist at the expected path.</td>
+        </tr>
+        <tr>
+          <td>Cut-over dashboard not visible</td>
+          <td>CAB readiness has not yet reached 81%.</td>
+          <td>Expected behaviour — verify readiness in CAB dashboard, or open <code>/cutover-dashboard.html</code> directly.</td>
+        </tr>
+        <tr>
+          <td>Port 8080 already in use</td>
+          <td>A prior <code>node server.js</code> process is still running.</td>
+          <td>Open <code>http://localhost:8080/</code> directly — the running server is healthy. Do not start a second instance.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn" style="margin-top:6mm">
+      <div class="ico">!</div>
+      <div>If a fix is not obvious, check the server console output — the build scripts log structured errors with the offending column or file name when parsing fails.</div>
+    </div>
+
+    <h2 class="t">When in doubt</h2>
+    <ul class="dewa">
+      <li>Close Excel completely and try again — the lock issue is by far the most common.</li>
+      <li>Compare a working revision of the workbook against the broken one — header drift is usually visible at a glance.</li>
+      <li>Stop and restart <code>node server.js</code> only if the console is showing repeated unhandled errors. A normal request failure does not require a restart.</li>
+    </ul>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>17</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 18 — Maintenance & Roadmap ============================= -->
+<section class="page" data-screen-label="18 Maintenance">
+  <header class="ph p3">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">3.3 · Operations</span>
+    <h1 class="t" style="margin-top:3mm">Maintenance &amp; Roadmap</h1>
+    <p class="lede muted">A short maintenance cadence keeps the dashboard trustworthy. The roadmap captures planned enhancements — none are required for current operation.</p>
+
+    <h2 class="t">Maintenance cadence</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:20%">Frequency</th><th style="width:34%">Activity</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag green">Weekly</span></td><td>Review Excel data before executive meetings</td><td>Catch stale statuses and missing target dates before the room sees them.</td></tr>
+        <tr><td><span class="tag green">Weekly</span></td><td>Verify both Excel files saved &amp; not locked</td><td>Avoid a "build failed" page during a live review.</td></tr>
+        <tr><td><span class="tag amber">Monthly</span></td><td>Audit column headers against the contract on page 16</td><td>Header drift accumulates silently — a monthly check prevents zero-row renders.</td></tr>
+        <tr><td><span class="tag amber">Monthly</span></td><td>Render the combined view in Chrome, Edge, and Safari</td><td>Confirm grid responsiveness and font rendering across the browsers leadership uses.</td></tr>
+        <tr><td><span class="tag b">Quarterly</span></td><td>Spot-check the readiness formula against a manual count</td><td>Verifies the build scripts are still treating "Completed" the same way as the worksheet.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Roadmap · planned enhancements</h2>
+    <div class="grid-2">
+      <div class="panel"><h4>Live data sync</h4><p>Replace Excel ingestion with a direct project-management-system feed (Jira / ServiceNow).</p></div>
+      <div class="panel"><h4>Email alerts</h4><p>Notify owners automatically when a status flips to amber or red.</p></div>
+      <div class="panel"><h4>Trend analysis</h4><p>Historical view of readiness over time — surface drift before it hits a meeting.</p></div>
+      <div class="panel"><h4>Filter &amp; export</h4><p>Filter by owner or workstream; export filtered views to PDF and Excel.</p></div>
+    </div>
+
+    <h2 class="t">Document ownership</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="k">Owner</div><div class="v">Release Management Team</div></div>
+      <div class="ir"><div class="k">Last reviewed</div><div class="v">May 7, 2026</div></div>
+      <div class="ir"><div class="k">Support contact</div><div class="v">Direct questions to the Release Management Team via the Digital Solutions and Services department channel.</div></div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>18</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 19 — Cheat Sheet ======================================= -->
+<section class="page" data-screen-label="19 Cheat Sheet">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">R.1 · Reference</span>
+    <h1 class="t" style="margin-top:3mm">Cheat Sheet</h1>
+    <p class="lede muted">One page. The things you need at hand when the meeting is starting in two minutes.</p>
+
+    <div class="cheat">
+      <div class="card">
+        <h4><span class="ic">▶</span>Open the dashboard</h4>
+        <ul>
+          <li>Say "open the release dashboard" to the agent.</li>
+          <li>Or browse <code>http://localhost:8080/</code> directly.</li>
+          <li>Server: <code>node server.js</code> from project root.</li>
+          <li>Root URL 302-redirects to combined view.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">%</span>Readiness zones</h4>
+        <ul>
+          <li>Red &lt; 40% — escalation expected.</li>
+          <li>Amber 40–80% — at risk, steering attention.</li>
+          <li>Green ≥ 81% — go-live approved.</li>
+          <li>Formula: completed ÷ total × 100.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">⚙</span>Three views</h4>
+        <ul>
+          <li><code>/combined-dashboard.html</code> — recommended.</li>
+          <li><code>/cab-dashboard.html</code> — CAB only.</li>
+          <li><code>/cutover-dashboard.html</code> — cut-over only.</li>
+          <li>Cut-over gated to ≥ 81% in combined view.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">⟳</span>Refresh data</h4>
+        <ul>
+          <li>Edit Excel in <code>Release Management/Assets/</code>.</li>
+          <li>Save (Ctrl+S).</li>
+          <li>Close Excel or release file lock.</li>
+          <li>Hard-refresh the browser.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">⚠</span>Common failures</h4>
+        <ul>
+          <li>"Build failed" → Excel still has lock.</li>
+          <li>Missing rows → column header renamed.</li>
+          <li>File not found → workbook moved or deleted.</li>
+          <li>Empty cut-over → CAB below 81% threshold.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">★</span>Status badges</h4>
+        <ul>
+          <li><span class="tag green">Green</span> — Completed / Ready.</li>
+          <li><span class="tag amber">Amber</span> — In Progress / At Risk.</li>
+          <li><span class="tag r">Red</span> — Not Started / Blocked.</li>
+          <li><span class="tag b">Blue</span> — KPI metric accent.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="t">Key files</h2>
+    <pre class="code light"><span class="c">// At a glance</span>
+Release Management/Assets/<span class="k">CAB Status.xlsx</span>      <span class="c">// CAB tree + header</span>
+Release Management/Assets/<span class="k">Cutover.xlsx</span>         <span class="c">// Cut-over activities</span>
+server.js                                  <span class="c">// HTTP server, port 8080</span>
+build-cab-dashboard.js                     <span class="c">// CAB renderer</span>
+build-cutover-dashboard.js                 <span class="c">// Cut-over renderer</span></pre>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>19</b> / 20</div>
+  </footer>
+</section>
+
+<!-- ===== Page 20 — Sign-off ========================================== -->
+<section class="page" data-screen-label="20 Sign-off">
+  <header class="ph p1">
+    <div class="brand"><span class="dot"></span><span class="t">Release Management Dashboard</span></div>
+    <div class="meta">v1.0 · May 2026</div>
+  </header>
+  <div class="pbody">
+    <span class="eyebrow">R.2 · Reference</span>
+    <h1 class="t" style="margin-top:3mm">Document Sign-off</h1>
+    <p class="lede muted">Approval, revision history, and classification for this user manual.</p>
+
+    <h2 class="t">Approvers</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:36%">Name</th><th style="width:38%">Role</th><th>Date</th></tr></thead>
+      <tbody>
+        <tr><td>—</td><td>Release Management — Skill Owner</td><td>2026-05-07</td></tr>
+        <tr><td>—</td><td>Digital Solutions and Services — Engineering Lead</td><td>2026-05-07</td></tr>
+        <tr><td>—</td><td>Department Head — Innovation and the Future</td><td>2026-05-07</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Revision history</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:12%">Version</th><th style="width:18%">Date</th><th style="width:24%">Author</th><th>Summary</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1.0</td>
+          <td>2026-05-12</td>
+          <td>Release Management Team</td>
+          <td>Initial release of the user manual — covers Foundation, Business Rules, Dashboard Specifications, and Operations for v1.0 of the dashboard suite (CAB + Cut-Over combined view).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Classification &amp; distribution</h2>
+    <div class="grid-3">
+      <div class="panel"><h4>Classification</h4><p>Internal Use Only.</p></div>
+      <div class="panel"><h4>Distribution</h4><p>Steering Committee, IT Leadership, PMO, CAB members.</p></div>
+      <div class="panel"><h4>Retention</h4><p>Retain current and prior major version. Earlier versions are archived with the project record.</p></div>
+    </div>
+
+    <div class="callout info" style="margin-top:5mm">
+      <div class="ico">i</div>
+      <div>This manual is the canonical reference for the Release Management Dashboard skill. The underlying skill definition lives in <code>Release Management/Skills/SKILL.md</code>.</div>
+    </div>
+  </div>
+  <footer class="pf">
+    <div class="cls">Internal Use Only</div>
+    <div class="pn">Page <b>20</b> / 20</div>
+  </footer>
+</section>
+
+<script>
+(async () => {
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  } catch (e) {}
+  if (document.readyState !== 'complete') {
+    await new Promise(r => window.addEventListener('load', r, { once: true }));
+  }
+  setTimeout(() => window.print(), 500);
+})();
+</script>
+
+</body>
+</html>
